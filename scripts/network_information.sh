@@ -4,17 +4,72 @@ echo "================================"
 echo "Ağ Tanılama Aracı'na Hoşgeldiniz"
 echo "================================"
 
-ip_address=$(ip -br addr | awk '{print $1}')
-ip_routes=$(ip route)
-dns=$(cat /etc/resolv.conf)
-ping_result=$(ping -c 4 google.com | grep -E '[0-9]+% packet loss')
-ping_packet_loss=$(ping -c 4 google.com | grep -oE '[0-9]+% packet loss')
-ping_time=$(ping -c 4 google.com | grep -oE 'time [0-9]+ ms')
-hosts=$(cat /etc/hosts)
+LOG_DIR="$HOME/pardus_logs"
+LOG_FILE="$LOG_DIR/pardus_log.txt"
 
-if [ -n "$ip_address" ] 
-then
-    echo "IPv4 adresi: $ip_address"
-else
-    echo "IP adresi bulunamadı"
-fi
+mkdir -p "$LOG_DIR"
+
+server_list=("google.com" "geekforgeeks.org" "medium.com")
+
+echo "Ağ Tanılama Aracı'na Ait Log Kayıtları - $(date '+%Y-%m-%d %H:%M:%S')" >> "$LOG_FILE"
+
+ip_v4_log(){
+
+    local IPv4_address_result
+    local eth0
+
+    IPv4_address_result=$(ip -br addr)
+
+    eth0=$(echo "$IPv4_address_result" | grep -E 'eth0' | awk '{print $3}' | cut -d'/' -f1)
+
+    if [ -n "$eth0" ]
+    then
+        echo "eth0 için IPv4 adresi: $eth0" | tee -a "$LOG_FILE"
+    else
+        echo "eth0 için herhangi bir IPv4 adresi bulunamamıştır" | tee -a "$LOG_FILE"
+    fi
+}
+
+route_log(){
+
+    local gateway
+    local network_interface
+
+    gateway=$(ip route show default | awk '{print $3}')
+    network_interface=$(ip route show default | awk '{print $5}')
+
+    if [ -n "$gateway" ] && [ -n "$network_interface" ]
+    then
+        echo "Bir ağ paketi belirli bir ip adresine giderken $network_interface arayüzünden ve $gateway ağ geçidinden çıkmaktadır" | tee -a "$LOG_FILE"
+    else
+        echo "Herhangi bir ağ arayüzü ve ağ geçidi bulunamamıştır" | tee -a "$LOG_FILE"
+    fi
+}
+
+dns_log(){
+
+    local dns
+
+    dns=$(cat /etc/resolv.conf | grep -E 'nameserver' | awk '{print $2}')
+}
+
+ping_control(){
+
+    local ping_result
+    local packet_loss
+    local time
+
+    for server_name in "${server_list[@]}"
+    do
+        ping_result=$(ping -c 4 "$server_name" | grep -E 'packet loss')
+        packet_loss=$(echo "$ping_result" | grep -oE '[0-9]+% packet loss')
+        time=$(echo "$ping_result" | grep -oE 'time [0-9]+ms')
+        echo "$server_name için $packet_loss ve $time"
+    done
+}
+
+
+ip_v4_log
+route_log
+dns_log
+ping_control
