@@ -79,9 +79,18 @@ dns_ip_control(){
     done
 }
 
+port_scanning(){
+
+    local port
+    
+    port=$(ss -tuln | grep -E 'LISTEN')
+    echo "$port" | tee -a "$LOG_FILE"
+}
+
 
 ip_v4_log
 route_log
 dns_log
 ping_control
 dns_ip_control
+port_scanning
