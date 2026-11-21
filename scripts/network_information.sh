@@ -72,14 +72,23 @@ ping_control(){
     local ping_result
     local packet_loss
     local time
+    local loss
 
     for server_name in "${server_list[@]}"
     do
         ping_result=$(ping -c 4 "$server_name" | grep -E 'packet loss')
         packet_loss=$(echo "$ping_result" | grep -oE '[0-9]+% packet loss')
+        loss=$(echo "$packet_loss" | grep -oE '[0-9]+')
         time=$(echo "$ping_result" | grep -oE 'time [0-9]+ms')
         echo "$server_name için $packet_loss ve $time" | tee -a "$LOG_FILE"
+
+        if [ "$loss" -eq 100 ]; then
+            return 1
+        fi
+
     done
+
+    return 0
 }
 
 dns_ip_control(){
@@ -110,15 +119,17 @@ port_scanning(){
 if ip_v4_log; then
     if [ "$1" = "rapor" ]; then 
         echo "IPv4 adresi tespit edilmiştir (BAŞARILI)" > "$RAPOR_FILE"
-    else
-        echo "IPv4 adresi tespit edilememiştir (BAŞARISIZ)" > "$RAPOR_FILE"
     fi
+else
+    echo "IPv4 adresi tespit edilememiştir (BAŞARISIZ)" > "$RAPOR_FILE"
 fi
 
 if route_log; then
     if [ "$1" = "rapor" ]; then
         echo "Gateway adresi tespit edilmiştir (BAŞARILI)" >> "$RAPOR_FILE"
-    else
+    fi
+else
+    if [ "$1" = "rapor" ]; then
         echo "Gateway adresi tespit edilememiştir (BAŞARISIZ)" >> "$RAPOR_FILE"
     fi
 fi
@@ -126,18 +137,31 @@ fi
 if dns_log; then
     if [ "$1" = "rapor" ]; then
         echo "Aktif DNS adresleri tespit edilmiştir (BAŞARILI)" >> "$RAPOR_FILE"
-    else
+    fi
+else
+    if [ "$1" = "rapor" ]; then
         echo "Aktif DNS adresleri tespit edilememiştir (BAŞARSIZ)" >> "$RAPOR_FILE"
     fi
 fi
 
-ping_control
+if ping_control; then
+    if [ "$1" = "rapor" ]; then
+        echo "Ping ataması yapılabilmektedir (BAŞARILI)" >> "$RAPOR_FILE"
+    fi
+else
+    if [ "$1" = "rapor" ]; then
+        echo "%100 paket kaybı yaşanmıştır ping atanamıyor (BAŞARSIZ)" >> "$RAPOR_FILE"
+    fi
+fi
+
 dns_ip_control
 
 if port_scanning; then
     if [ "$1" = "rapor" ]; then
-        echo "Linleme durumunda olan portlar bulunmaktadır (BAŞARILI)" >> "$RAPOR_FILE"
-    else
-        echo "Linleme durumunda olan portlar bulunmamaktadır (BAŞARSIZ)" >> "$RAPOR_FILE"
+        echo "Dinleme durumunda olan portlar bulunmaktadır (BAŞARILI)" >> "$RAPOR_FILE"
+    fi
+else
+    if [ "$1" = "rapor" ]; then
+        echo "Dinleme durumunda olan portlar bulunmamaktadır (BAŞARSIZ)" >> "$RAPOR_FILE"
     fi
 fi
