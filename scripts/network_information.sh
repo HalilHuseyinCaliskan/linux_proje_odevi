@@ -64,7 +64,18 @@ ping_control(){
         ping_result=$(ping -c 4 "$server_name" | grep -E 'packet loss')
         packet_loss=$(echo "$ping_result" | grep -oE '[0-9]+% packet loss')
         time=$(echo "$ping_result" | grep -oE 'time [0-9]+ms')
-        echo "$server_name için $packet_loss ve $time"
+        echo "$server_name için $packet_loss ve $time" | tee -a "$LOG_FILE"
+    done
+}
+
+dns_ip_control(){
+
+    local ip
+
+    for server_name in "${server_list[@]}"
+    do
+        ip=$(host "$server_name" | grep -E 'has address' | awk '{print $4}')
+        echo "$server_name için IPv4 adresi: $ip" | tee -a "$LOG_FILE"
     done
 }
 
@@ -73,3 +84,4 @@ ip_v4_log
 route_log
 dns_log
 ping_control
+dns_ip_control
