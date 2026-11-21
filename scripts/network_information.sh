@@ -56,6 +56,15 @@ dns_log(){
     local dns
 
     dns=$(cat /etc/resolv.conf | grep -E 'nameserver' | awk '{print $2}')
+    
+    if [ -n "$dns" ]; then
+        echo "Sistemde aktif DNS sunucuları bulunmaktadır:"
+        echo "$dns"
+        return 0
+    else
+        echo "Sistemde aktif herhangi bir DNS sunucusu bulunamamıştır:"
+        return 1
+    fi
 }
 
 ping_control(){
@@ -90,6 +99,12 @@ port_scanning(){
     
     port=$(ss -tuln | grep -E 'LISTEN')
     echo "$port" | tee -a "$LOG_FILE"
+
+    if [ -n "$port" ]; then
+        return 0
+    else
+        return 1
+    fi
 }
 
 if ip_v4_log; then
@@ -108,7 +123,21 @@ if route_log; then
     fi
 fi
 
-dns_log
+if dns_log; then
+    if [ "$1" = "rapor" ]; then
+        echo "Aktif DNS adresleri tespit edilmiştir (BAŞARILI)" >> "$RAPOR_FILE"
+    else
+        echo "Aktif DNS adresleri tespit edilememiştir (BAŞARSIZ)" >> "$RAPOR_FILE"
+    fi
+fi
+
 ping_control
 dns_ip_control
-port_scanning
+
+if port_scanning; then
+    if [ "$1" = "rapor" ]; then
+        echo "Linleme durumunda olan portlar bulunmaktadır (BAŞARILI)" >> "$RAPOR_FILE"
+    else
+        echo "Linleme durumunda olan portlar bulunmamaktadır (BAŞARSIZ)" >> "$RAPOR_FILE"
+    fi
+fi
