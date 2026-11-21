@@ -6,6 +6,7 @@ echo "================================"
 
 LOG_DIR="$HOME/pardus_logs"
 LOG_FILE="$LOG_DIR/pardus_log.txt"
+RAPOR_FILE="$LOG_DIR/rapor.txt"
 
 mkdir -p "$LOG_DIR"
 
@@ -25,8 +26,10 @@ ip_v4_log(){
     if [ -n "$eth0" ]
     then
         echo "eth0 için IPv4 adresi: $eth0" | tee -a "$LOG_FILE"
+        return 0
     else
         echo "eth0 için herhangi bir IPv4 adresi bulunamamıştır" | tee -a "$LOG_FILE"
+        return 1
     fi
 }
 
@@ -41,8 +44,10 @@ route_log(){
     if [ -n "$gateway" ] && [ -n "$network_interface" ]
     then
         echo "Bir ağ paketi belirli bir ip adresine giderken $network_interface arayüzünden ve $gateway ağ geçidinden çıkmaktadır" | tee -a "$LOG_FILE"
+        return 0
     else
         echo "Herhangi bir ağ arayüzü ve ağ geçidi bulunamamıştır" | tee -a "$LOG_FILE"
+        return 1
     fi
 }
 
@@ -87,21 +92,23 @@ port_scanning(){
     echo "$port" | tee -a "$LOG_FILE"
 }
 
-rapor_summary(){
-
-    if [ "$1" = "rapor" ] 
-    then
-        echo "Argüman alındı $1"
+if ip_v4_log; then
+    if [ "$1" = "rapor" ]; then 
+        echo "IPv4 adresi tespit edilmiştir (BAŞARILI)" > "$RAPOR_FILE"
     else
-        echo "Uygun bir argüman alınamadı"
+        echo "IPv4 adresi tespit edilememiştir (BAŞARISIZ)" > "$RAPOR_FILE"
     fi
-}
+fi
 
+if route_log; then
+    if [ "$1" = "rapor" ]; then
+        echo "Gateway adresi tespit edilmiştir (BAŞARILI)" >> "$RAPOR_FILE"
+    else
+        echo "Gateway adresi tespit edilememiştir (BAŞARISIZ)" >> "$RAPOR_FILE"
+    fi
+fi
 
-ip_v4_log
-route_log
 dns_log
 ping_control
 dns_ip_control
 port_scanning
-rapor_summary "$1"
