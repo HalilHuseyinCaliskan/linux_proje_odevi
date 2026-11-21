@@ -87,6 +87,16 @@ port_scanning(){
     echo "$port" | tee -a "$LOG_FILE"
 }
 
+rapor_summary(){
+
+    if [ "$1" = "rapor" ] 
+    then
+        echo "Argüman alındı $1"
+    else
+        echo "Uygun bir argüman alınamadı"
+    fi
+}
+
 
 ip_v4_log
 route_log
@@ -94,3 +104,4 @@ dns_log
 ping_control
 dns_ip_control
 port_scanning
+rapor_summary "$1"
