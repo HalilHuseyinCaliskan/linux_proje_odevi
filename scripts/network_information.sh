@@ -33,7 +33,7 @@ ip_v4_log(){
             echo "eth0 için IPv4 adresi: $eth0" | tee -a "$LOG_FILE"
             sleep 1
         elif [ "$1" = "gui" ]; then
-           zenity --info --title="Ağ Tanılama Aracına Hoşgeldiniz" --text="eth0 için IPv4 adresi: $eth0" 2> /dev/null
+           zenity --info --title="Ağ Tanılama Aracı" --window-icon="network-wired" --ok-label="Tamam" --width=380  --height=160 --text="<b>Ağ Tanılama Aracına Hoşgeldiniz</b> \n\n Arayüz: <b>eth0</b> \n IPv4 Adresi: <b>$eth0</b>" 2> /dev/null
         fi
 
         return 0
