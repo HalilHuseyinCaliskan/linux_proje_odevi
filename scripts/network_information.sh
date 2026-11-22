@@ -1,10 +1,9 @@
-```bash
 #!/bin/bash
 
 if [ "$1" = "cli" ]; then
     sleep 1
     echo "================================"
-    echo "Ağ Tanılama Aracı'na Hoşgeldiniz"
+    echo "Ağ Tanılama Aracına Hoşgeldiniz"
     echo "================================"
     sleep 1
 fi
@@ -16,6 +15,7 @@ RAPOR_FILE="$LOG_DIR/rapor.txt"
 mkdir -p "$LOG_DIR"
 
 server_list=("google.com" "geekforgeeks.org" "medium.com")
+gui_list=()
 
 echo "Ağ Tanılama Aracı'na Ait Log Kayıtları - $(date '+%Y-%m-%d %H:%M:%S')" >> "$LOG_FILE"
 
@@ -33,6 +33,8 @@ ip_v4_log(){
         if [ "$1" = "cli" ]; then
             echo "eth0 için IPv4 adresi: $eth0" | tee -a "$LOG_FILE"
             sleep 1
+        elif [ "$1" = "gui" ]; then
+            gui_list+=("$eth0")
         fi
 
         return 0
@@ -40,6 +42,8 @@ ip_v4_log(){
         if [ "$1" = "cli" ]; then
             echo "eth0 için herhangi bir IPv4 adresi bulunamamıştır" | tee -a "$LOG_FILE"
             sleep 1
+        elif [ "$1" = "gui" ]; then
+            gui_list+=("$eth0")
         fi
 
         return 1
@@ -59,6 +63,7 @@ route_log(){
         if [ "$1" = "cli" ]; then
             echo "Bir ağ paketi belirli bir ip adresine giderken $network_interface arayüzünden ve $gateway ağ geçidinden çıkmaktadır" | tee -a "$LOG_FILE"
             sleep 1
+        
         fi
 
         return 0
@@ -208,4 +213,7 @@ else
         echo "Dinleme durumunda olan portlar bulunmamaktadır (BAŞARSIZ)" >> "$RAPOR_FILE"
     fi
 fi
-```
+
+if [ "$1" = "gui" ]; then
+    zenity --info --title="Ağ Tanılama Aracına Hoşgeldiniz" --text="eth0 için IPv4 adresi: <b>${gui_list[0]}</b>" 2>/dev/null
+fi
