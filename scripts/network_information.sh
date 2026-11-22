@@ -16,6 +16,7 @@ RAPOR_FILE="$LOG_DIR/rapor.txt"
 mkdir -p "$LOG_DIR"
 
 server_list=("google.com" "geekforgeeks.org" "medium.com")
+gui_feature_list=()
 
 echo "Ağ Tanılama Aracı'na Ait Log Kayıtları - $(date '+%Y-%m-%d %H:%M:%S')" >> "$LOG_FILE"
 
@@ -34,7 +35,8 @@ ip_v4_log(){
             echo "eth0 için IPv4 adresi: $eth0" | tee -a "$LOG_FILE"
             sleep 1
         elif [ "$1" = "gui" ]; then
-           zenity --info --title="Ağ Tanılama Aracı" --window-icon="network-wired" --ok-label="Tamam" --width=380  --height=160 --text="<b>Ağ Tanılama Aracına Hoşgeldiniz</b> \n\n Arayüz: <b>eth0</b> \n IPv4 Adresi: <b>$eth0</b>" 2> /dev/null
+            gui_feature_list+=("$eth0")
+            zenity --info --title="Ağ Tanılama Aracı" --window-icon="network-wired" --ok-label="Tamam" --width=380  --height=160 --text="<b>Ağ Tanılama Aracına Hoşgeldiniz</b> \n\n Arayüz: <b>eth0</b> \n IPv4 Adresi: <b>$eth0</b>" 2> /dev/null
         fi
 
         return 0
@@ -43,6 +45,7 @@ ip_v4_log(){
             echo "eth0 için herhangi bir IPv4 adresi bulunamamıştır" | tee -a "$LOG_FILE"
             sleep 1
         elif [ "$1" = "gui" ]; then
+            gui_feature_list+=("empty")
             zenity --warning --title="Ağ Tanılama Aracına Hoşgeldiniz" --text="eth0 için herhangi bir IPv4 adresi bulunamamıştır" 2> /dev/null
         fi
 
@@ -64,6 +67,7 @@ route_log(){
             echo "Bir ağ paketi belirli bir ip adresine giderken $network_interface arayüzünden ve $gateway ağ geçidinden çıkmaktadır" | tee -a "$LOG_FILE"
             sleep 1
         elif [ "$1" = "gui" ]; then
+            gui_feature_list+=("$gateway")
             zenity --info --title="Ağ Tanılama Aracı" --window-icon="network-wired" --ok-label="Tamam" --width=380  --height=160 --text="Bir ağ paketi belirli bir ip adresine giderken <b>$network_interface</b> arayüzünden ve <b>$gateway</b> ağ geçidinden çıkmaktadır" 2> /dev/null
         
         fi
@@ -74,6 +78,7 @@ route_log(){
             echo "Herhangi bir ağ arayüzü ve ağ geçidi bulunamamıştır" | tee -a "$LOG_FILE"
             sleep 1
         elif [ "$1" = "gui" ]; then
+            gui_feature_list+=("empty")
             zenity --warning --text="Herhangi bir ağ arayüzü ve ağ geçidi bulunamamıştır" 2> /dev/null
         fi
 
@@ -93,8 +98,8 @@ dns_log(){
             echo "$dns"
             sleep 1
         elif [ "$1" = "gui" ]; then
-            zenity --info --title="Ağ Tanılama Aracı" --window-icon="network-wired" --ok-label="Tamam" --width=380  --height=160 --text="Sistemde aktif DNS sunucuları bulunmaktadır: <b>$dns</b>" 2> /dev/null
-            zenity --info --text="Sistemde aktif DNS sunucuları bulunmaktadır: $dns" 2> /dev/null
+            gui_feature_list+=("$dns")
+            
         fi
 
         return 0
@@ -103,6 +108,7 @@ dns_log(){
             echo "Sistemde aktif herhangi bir DNS sunucusu bulunamamıştır"
             sleep 1
         elif [ "$1" = "gui" ]; then
+            gui_feature_list+=("empty")
             zenity --warning --text="Sistemde aktif herhangi bir DNS sunucusu bulunamamıştır" 2> /dev/null
         fi      
 
@@ -128,10 +134,12 @@ ping_control(){
             echo "$server_name için $packet_loss ve $time" | tee -a "$LOG_FILE"
             sleep 1
         elif [ "$1" = "gui" ]; then
-            zenity --info --text="$server_name için $packet_loss ve $time" 2> /dev/null
+            gui_feature_list+=("$packet_loss")
+            
         fi
 
         if [ "$loss" -eq 100 ]; then
+            gui_feature_list+=("empty")
             return 1
         fi
 
@@ -151,8 +159,6 @@ dns_ip_control(){
         if [ "$1" = "cli" ]; then
             echo "$server_name için IPv4 adresi: $ip" | tee -a "$LOG_FILE"
             sleep 1
-        elif [ "$1" = "gui" ]; then
-            zenity --info --text="$server_name için IPv4 adresi: $ip" 2> /dev/null
         fi
 
     done
@@ -167,12 +173,14 @@ port_scanning(){
         echo "$port" | tee -a "$LOG_FILE"
         sleep 1
     elif [ "$1" = "gui" ]; then
+        gui_feature_list+=("$port")
         zenity --info --text="$port" 2> /dev/null
     fi
 
     if [ -n "$port" ]; then
         return 0
     else
+        gui_feature_list+=("empty")
         return 1
     fi
 }
@@ -227,5 +235,9 @@ else
     if [ "$2" = "rapor" ]; then
         echo "Dinleme durumunda olan portlar bulunmamaktadır (BAŞARSIZ)" >> "$RAPOR_FILE"
     fi
+fi
+
+if [ "$1" = "gui" ]; then
+    zenity --info --title="Ağ Tanılama Aracı" --window-icon="network-wired" --ok-label="Tamam" --width=960  --height=460 --text="<b>Ağ Tanılama Aracına Hoşgeldiniz</b> \n\n Arayüz: <b>eth0</b> \n\n IPv4 Adresi: <b>${gui_feature_list[0]}</b> \n\n Bir ağ paketi belirli bir ip adresine giderken <b>eth0</b> arayüzünden ve <b>${gui_feature_list[1]}</b> ağ geçidinden çıkmaktadır \n\n Sistemde aktif DNS sunucuları bulunmaktadır: <b>${gui_feature_list[2]}</b> \n\n Google'a Ping Atma ve Paket Kaybı: <b>${gui_feature_list[3]}</b> \n\n GeekForGeeks'e Ping Atma ve Paket Kaybı: <b>${gui_feature_list[4]}</b> \n\n Mediaum'a Ping Atma ve Paket Kaybı: <b>${gui_feature_list[5]}</b> \n\n Dinleme Durumundaki Portlar:\n\n <b>${gui_feature_list[6]}</b>" 2> /dev/null
 fi
 ```
