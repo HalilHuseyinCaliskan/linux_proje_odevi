@@ -1,3 +1,4 @@
+```bash
 #!/bin/bash
 
 if [ "$1" = "cli" ]; then
@@ -63,7 +64,8 @@ route_log(){
             echo "Bir ağ paketi belirli bir ip adresine giderken $network_interface arayüzünden ve $gateway ağ geçidinden çıkmaktadır" | tee -a "$LOG_FILE"
             sleep 1
         elif [ "$1" = "gui" ]; then
-            zenity --info --text="Bir ağ paketi belirli bir ip adresine giderken $network_interface arayüzünden ve $gateway ağ geçidinden çıkmaktadır" 2> /dev/null
+            zenity --info --title="Ağ Tanılama Aracı" --window-icon="network-wired" --ok-label="Tamam" --width=380  --height=160 --text="Bir ağ paketi belirli bir ip adresine giderken <b>$network_interface</b> arayüzünden ve <b>$gateway</b> ağ geçidinden çıkmaktadır" 2> /dev/null
+        
         fi
 
         return 0
@@ -91,6 +93,7 @@ dns_log(){
             echo "$dns"
             sleep 1
         elif [ "$1" = "gui" ]; then
+            zenity --info --title="Ağ Tanılama Aracı" --window-icon="network-wired" --ok-label="Tamam" --width=380  --height=160 --text="Sistemde aktif DNS sunucuları bulunmaktadır: <b>$dns</b>" 2> /dev/null
             zenity --info --text="Sistemde aktif DNS sunucuları bulunmaktadır: $dns" 2> /dev/null
         fi
 
@@ -225,3 +228,4 @@ else
         echo "Dinleme durumunda olan portlar bulunmamaktadır (BAŞARSIZ)" >> "$RAPOR_FILE"
     fi
 fi
+```
