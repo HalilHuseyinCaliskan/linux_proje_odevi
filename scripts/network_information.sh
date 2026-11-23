@@ -1,4 +1,3 @@
-```bash
 #!/bin/bash
 
 if [ "$1" = "cli" ]; then
@@ -7,6 +6,8 @@ if [ "$1" = "cli" ]; then
     echo "Ağ Tanılama Aracına Hoşgeldiniz"
     echo "================================"
     sleep 1
+elif [ "$1" = "tui" ]; then
+    whiptail --title "Ağ Tanılama Aracı" --msgbox "Ağ Tanılama Aracına Hoşgeldiniz" 10 50
 fi
 
 LOG_DIR="$HOME/pardus_logs"
@@ -19,6 +20,14 @@ server_list=("google.com" "geekforgeeks.org" "medium.com")
 gui_feature_list=()
 
 echo "Ağ Tanılama Aracı'na Ait Log Kayıtları - $(date '+%Y-%m-%d %H:%M:%S')" >> "$LOG_FILE"
+
+tui_msg(){
+
+    local title="$1"
+    local text="$2"
+
+    whiptail --title "$title" --msgbox "$text" 16 72 
+}
 
 ip_v4_log(){
 
@@ -37,6 +46,8 @@ ip_v4_log(){
         elif [ "$1" = "gui" ]; then
             gui_feature_list+=("$eth0")
             zenity --info --title="Ağ Tanılama Aracı" --window-icon="network-wired" --ok-label="Tamam" --width=380  --height=160 --text="<b>Ağ Tanılama Aracına Hoşgeldiniz</b> \n\n Arayüz: <b>eth0</b> \n IPv4 Adresi: <b>$eth0</b>" 2> /dev/null
+        elif [ "$1" = "tui" ]; then
+            tui_msg "IPv4 Kontrolü" "Arayüz: eth0\nIPv4 Adresi: $eth0"
         fi
 
         return 0
@@ -47,6 +58,8 @@ ip_v4_log(){
         elif [ "$1" = "gui" ]; then
             gui_feature_list+=("empty")
             zenity --warning --title="Ağ Tanılama Aracına Hoşgeldiniz" --text="eth0 için herhangi bir IPv4 adresi bulunamamıştır" 2> /dev/null
+        elif [ "$1" = "tui" ]; then
+            tui_msg "IPv4 Kontrolü" "eth0 için herhangi bir IPv4 adresi bulunamamıştır"
         fi
 
         return 1
@@ -69,7 +82,8 @@ route_log(){
         elif [ "$1" = "gui" ]; then
             gui_feature_list+=("$gateway")
             zenity --info --title="Ağ Tanılama Aracı" --window-icon="network-wired" --ok-label="Tamam" --width=380  --height=160 --text="Bir ağ paketi belirli bir ip adresine giderken <b>$network_interface</b> arayüzünden ve <b>$gateway</b> ağ geçidinden çıkmaktadır" 2> /dev/null
-        
+        elif [ "$1" = "tui" ]; then
+            tui_msg "Ağ Geçidi (Gateway)" "Bir ağ paketi belirli bir ip adresine giderken $network_interface arayüzünden ve $gateway ağ geçidinden çıkmaktadır"
         fi
 
         return 0
@@ -80,6 +94,8 @@ route_log(){
         elif [ "$1" = "gui" ]; then
             gui_feature_list+=("empty")
             zenity --warning --text="Herhangi bir ağ arayüzü ve ağ geçidi bulunamamıştır" 2> /dev/null
+         elif [ "$1" = "tui" ]; then
+            tui_msg "Ağ Geçidi (Gateway)" "Herhangi bir ağ arayüzü ve ağ geçidi bulunamamıştır"
         fi
 
         return 1
@@ -99,7 +115,8 @@ dns_log(){
             sleep 1
         elif [ "$1" = "gui" ]; then
             gui_feature_list+=("$dns")
-            
+        elif [ "$1" = "tui" ]; then
+            tui_msg "Aktif DNS Sunucuları" "Sistemde aktif DNS sunucuları bulunmaktadır: $dns"
         fi
 
         return 0
@@ -110,6 +127,8 @@ dns_log(){
         elif [ "$1" = "gui" ]; then
             gui_feature_list+=("empty")
             zenity --warning --text="Sistemde aktif herhangi bir DNS sunucusu bulunamamıştır" 2> /dev/null
+        elif [ "$1" = "tui" ]; then
+            tui_msg "Aktif DNS Sunucuları" "Sistemde aktif herhangi bir DNS sunucusu bulunamamıştır"
         fi      
 
         return 1
@@ -135,6 +154,8 @@ ping_control(){
             sleep 1
         elif [ "$1" = "gui" ]; then
             gui_feature_list+=("$packet_loss")
+        elif [ "$1" = "tui" ]; then
+            tui_msg "Ping Kontrolleri" "$server_name için $packet_loss ve $time"
             
         fi
 
@@ -175,6 +196,8 @@ port_scanning(){
     elif [ "$1" = "gui" ]; then
         gui_feature_list+=("$port")
         zenity --info --text="$port" 2> /dev/null
+     elif [ "$1" = "tui" ]; then
+            tui_msg "Port Taraması" "Dinleme Durumundaki Tüm Portlar:\n$port"  
     fi
 
     if [ -n "$port" ]; then
@@ -238,6 +261,5 @@ else
 fi
 
 if [ "$1" = "gui" ]; then
-    zenity --info --title="Ağ Tanılama Aracı" --window-icon="network-wired" --ok-label="Tamam" --width=960  --height=460 --text="<b>Ağ Tanılama Aracına Hoşgeldiniz</b> \n\n Arayüz: <b>eth0</b> \n\n IPv4 Adresi: <b>${gui_feature_list[0]}</b> \n\n Bir ağ paketi belirli bir ip adresine giderken <b>eth0</b> arayüzünden ve <b>${gui_feature_list[1]}</b> ağ geçidinden çıkmaktadır \n\n Sistemde aktif DNS sunucuları bulunmaktadır: <b>${gui_feature_list[2]}</b> \n\n Google'a Ping Atma ve Paket Kaybı: <b>${gui_feature_list[3]}</b> \n\n GeekForGeeks'e Ping Atma ve Paket Kaybı: <b>${gui_feature_list[4]}</b> \n\n Mediaum'a Ping Atma ve Paket Kaybı: <b>${gui_feature_list[5]}</b> \n\n Dinleme Durumundaki Portlar:\n\n <b>${gui_feature_list[6]}</b>" 2> /dev/null
+    zenity --info --title="Ağ Tanılama Aracı" --window-icon="network-wired" --ok-label="Tamam" --width=960  --height=460 --text="<b>Ağ Tanılama Aracına Hoşgeldiniz</b>\n\n Arayüz: <b>eth0</b> \n\n IPv4 Adresi: <b>${gui_feature_list[0]}</b>\n\n Bir ağ paketi belirli bir ip adresine giderken <b>eth0</b> arayüzünden ve <b>${gui_feature_list[1]}</b> ağ geçidinden çıkmaktadır\n\n Sistemde aktif DNS sunucuları bulunmaktadır: <b>${gui_feature_list[2]}</b>\n\n Google'a Ping Atma ve Paket Kaybı: <b>${gui_feature_list[3]}</b> \n\n GeekForGeeks'e Ping Atma ve Paket Kaybı: <b>${gui_feature_list[4]}</b>\n\n Mediaum'a Ping Atma ve Paket Kaybı: <b>${gui_feature_list[5]}</b>\n\n Dinleme Durumundaki Portlar:\n\n<b>${gui_feature_list[6]}</b>" 2> /dev/null
 fi
-```
