@@ -1,6 +1,6 @@
 <h2 align="center">Ağ Tanılama Aracı</h2>
 
-<h4 align="center">Giriş</h4>
+<h4 align="left">1) Giriş</h4>
 
 <p align="justify">Linux ve Kabuk Programlama dersi kapsamında tamamen betik dil (shell scripting) kullanılarak Debian tabanlı Linux dağıtımları için bir sistem yönetim aracı geliştirilmiştir. Bu sistem yönetim aracı; CLI, TUI (whiptail) ve GUI (Zenity) ile sorunsuz çalışabilmektedir. Geliştirilen sistem yönetim aracının temel görevleri sırasıyla:</p>
 
@@ -12,3 +12,22 @@
   <li align="justfiy">Dinleme Durumundaki Portları Tarama</li>
   <li align="justfiy">Log Kaydı Alma ve Raporlama</li>
 </ul>
+
+<h4 align="left">2) Kurulum ve Yüklemeler</h4>
+
+```bash
+git clone https://github.com/HalilHuseyinCaliskan/linux_proje_odevi.git
+```
+
+```bash
+cd linux_proje_odevi/scripts && chmod +x network_information.sh && ./network_information.sh
+```
+
+<h4 align="left">3) CLI ve Raporlama için Örnek Gösterim</h4>
+
+<div>
+    <img src="images/wsl_cli.png" align="center" width=600 height=600>
+    <p><em>Figure 1. CLI'ın Kullanımına ve Rapor Oluşturmaya Ait Örnek Gösterim</em></p>
+    <img src="images/wsl_rapor.png" align="center" width=600 height=600>
+    <p><em>Figure 2. Rapor Çıktısına Ait Örnek Gösterim</em></p>
+</div>
