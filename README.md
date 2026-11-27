@@ -25,9 +25,20 @@ cd linux_proje_odevi/scripts && chmod +x network_information.sh && ./network_inf
 
 <h4 align="left">3) CLI ve Raporlama için Örnek Gösterim</h4>
 
-<div>
-    <img src="images/wsl_cli.png" align="center" width=600 height=600>
+<div align="center">
+    <img src="images/wsl_cli.png" width=600 height=600>
     <p><em>Figure 1. CLI'ın Kullanımına ve Rapor Oluşturmaya Ait Örnek Gösterim</em></p>
     <img src="images/wsl_rapor.png" align="center" width=600 height=600>
     <p><em>Figure 2. Rapor Çıktısına Ait Örnek Gösterim</em></p>
+</div>
+
+<h4 align="left">4) TUI için Örnek Gösterim</h4>
+
+<div align="center">
+    <img src="images/wsl_tui1.png" width=600 height=600>
+    <p><em>Figure 3. TUI'nin Giriş Ekranına Ait Örnek Gösterim</em></p>
+    <img src="images/wsl_tui2.png" align="center" width=600 height=600>
+    <p><em>Figure 4. TUI'nin Ana Sekmesine Ait Örnek Gösterim</em></p>
+    <img src="images/wsl_tui3.png" align="center" width=600 height=600>
+    <p><em>Figure 5. TUI'nin Son Sekmesine Ait Örnek Gösterim</em></p>
 </div>
