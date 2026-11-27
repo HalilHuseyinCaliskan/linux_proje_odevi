@@ -16,11 +16,12 @@
 <h4 align="left">2) Kurulum ve Yüklemeler</h4>
 
 ```bash
-git clone https://github.com/HalilHuseyinCaliskan/linux_proje_odevi.git
+cd && git clone https://github.com/HalilHuseyinCaliskan/linux_proje_odevi.git # Repo clon edilir
 ```
 
 ```bash
-cd linux_proje_odevi/scripts && chmod +x network_information.sh && ./network_information.sh
+cd $HOME/linux_proje_odevi/scripts && chmod +x network_information.sh && ./network_information.sh
+# Script'e yürütme yetkisi verilir ve çalıştırılır
 ```
 
 <h4 align="left">3) CLI ve Raporlama için Örnek Gösterim</h4>
@@ -49,3 +50,18 @@ cd linux_proje_odevi/scripts && chmod +x network_information.sh && ./network_inf
     <img src="images/wsl_gui.png" width=600 height=600>
     <p><em>Figure 6. GUI Ekranına Ait Örnek Gösterim</em></p>
 </div>
+
+<h4 align="left">6) Cron ile Zamanlayıcı Kullanımı</h4>
+
+```bash
+crontab -e # Crontab'ı Nano metin editörü ile açma
+```
+
+```bash
+0 0 * * * $HOME/linux_proje_odevi/scripts/network_information.sh >> $HOME/linux_proje_odevi/cron.log 2>&1
+# Her gün 24.00 (gün yeni başlarken) ağ tanılama aracı bir kez çalışır
+```
+
+
+
+
