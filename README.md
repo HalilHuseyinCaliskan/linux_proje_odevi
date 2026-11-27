@@ -58,6 +58,10 @@ crontab -e # Crontab'ı Nano metin editörü ile açma
 ```
 
 ```bash
+systemctl is-active cron # Arka plan servisinin çalıştığını doğrulama
+```
+
+```bash
 0 0 * * * $HOME/linux_proje_odevi/scripts/network_information.sh >> $HOME/linux_proje_odevi/cron.log 2>&1
 # Her gün 24.00 (gün yeni başlarken) ağ tanılama aracı bir kez çalışır
 ```
