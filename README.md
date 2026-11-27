@@ -42,3 +42,10 @@ cd linux_proje_odevi/scripts && chmod +x network_information.sh && ./network_inf
     <img src="images/wsl_tui3.png" align="center" width=600 height=600>
     <p><em>Figure 5. TUI'nin Son Sekmesine Ait Örnek Gösterim</em></p>
 </div>
+
+<h4 align="left">5) GUI için Örnek Gösterim</h4>
+
+<div align="center">
+    <img src="images/wsl_gui.png" width=600 height=600>
+    <p><em>Figure 6. GUI Ekranına Ait Örnek Gösterim</em></p>
+</div>
