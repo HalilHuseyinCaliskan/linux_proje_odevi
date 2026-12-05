@@ -1,46 +1,47 @@
 #!/bin/bash
 
-if [ "$1" = "cli" ]; then
+if [ "$1" = "cli" ]; then   # Terminalden argüman girildiğinde eğer bu argüman "cli" ise aşağıdaki komutları çalıştır.
     sleep 1
     echo "================================"
     echo "Ağ Tanılama Aracına Hoşgeldiniz"
     echo "================================"
     sleep 1
-elif [ "$1" = "tui" ]; then
+elif [ "$1" = "tui" ]; then # Terminalden argüman girildiğinde eğer bu argüman "tui" ise aşağıdaki komutları çalıştır.
     whiptail --title "Ağ Tanılama Aracı" --msgbox "Ağ Tanılama Aracına Hoşgeldiniz" 10 50
 fi
 
-LOG_DIR="$HOME/pardus_logs"
-LOG_FILE="$LOG_DIR/pardus_log.txt"
-RAPOR_FILE="$LOG_DIR/rapor.txt"
+LOG_DIR="$HOME/pardus_logs"        # Projenin sistem üzerinde bulunacağı dizin, sistem değişkenleri kullanılarak dinamik olarak yazılmıştır. 
+LOG_FILE="$LOG_DIR/pardus_log.txt" # Log kayıtları için .txt formatında bir dosyanın adresi değişkene atanmıştır.
+RAPOR_FILE="$LOG_DIR/rapor.txt"    # Terminal üzerinden girilen rapor argümanı için adres belirlenmiştir.
 
-mkdir -p "$LOG_DIR"
+mkdir -p "$LOG_DIR"                # İç içe dizin oluşturulmuştur
 
-server_list=("google.com" "geekforgeeks.org" "medium.com")
-gui_feature_list=()
-tui_feature_list=()
+server_list=("google.com" "geekforgeeks.org" "medium.com") # Bazı örnek server isimleri dizi olarak yazılmıştır
 
-echo "Ağ Tanılama Aracı'na Ait Log Kayıtları - $(date '+%Y-%m-%d %H:%M:%S')" >> "$LOG_FILE"
+gui_feature_list=()   # GUI gösterimi sırasında kullanılacak özellikler için boş bir liste oluşturulmuştur. Bu listeye append işlemleri yapılacaktır.
+tui_feature_list=()   # TUI gösterimi sırasında kullanılacak özellikler için boş bir liste oluşturulmuştur. Bu listeye append işlemleri yapılacaktır.
+
+echo "Ağ Tanılama Aracı'na Ait Log Kayıtları - $(date '+%Y-%m-%d %H:%M:%S')" >> "$LOG_FILE"   
+# .sh uzantılı bu dosya her çalıştırıldığında tarih kaydını LOG_FILE'a append eder.
 
 ip_v4_log(){
 
-    local IPv4_address_result
+    local IPv4_address_result   # Fonksiyonun içerisinde kullanmak için yerel değişkenler atanmıştır.
     local eth0
 
-    IPv4_address_result=$(ip -br addr)
+    IPv4_address_result=$(ip -br addr) # Komutun çıktısı değişkene atanmıştır.
 
-    eth0=$(echo "$IPv4_address_result" | grep -E 'eth0' | awk '{print $3}' | cut -d'/' -f1)
+    eth0=$(echo "$IPv4_address_result" | grep -E 'eth0' | awk '{print $3}' | cut -d'/' -f1) # En öenmli kısım bu olup atanan değişken üzerinden istenen değerler çekilmiştir.
 
-    if [ -n "$eth0" ]
+    if [ -n "$eth0" ] # NULL değer olup olmama kontrolü yapılmıştır.
     then
         if [ "$1" = "cli" ]; then
-            echo "eth0 için IPv4 adresi: $eth0" | tee -a "$LOG_FILE"
+            echo "eth0 için IPv4 adresi: $eth0" | tee -a "$LOG_FILE" # Çıktı hem terminale hem de dosyaya iletilmiştir.
             sleep 1
         elif [ "$1" = "gui" ]; then
-            gui_feature_list+=("$eth0")
-            zenity --info --title="Ağ Tanılama Aracı" --window-icon="network-wired" --ok-label="Tamam" --width=380  --height=160 --text="<b>Ağ Tanılama Aracına Hoşgeldiniz</b> \n\n Arayüz: <b>eth0</b> \n IPv4 Adresi: <b>$eth0</b>" 2> /dev/null
+            gui_feature_list+=("$eth0") # Append işlemi yapılmıştır.
         elif [ "$1" = "tui" ]; then
-            tui_feature_list+=("$eth0")
+            tui_feature_list+=("$eth0") # Append işlemi yapılmıştır.
         fi
 
         return 0
@@ -61,22 +62,21 @@ ip_v4_log(){
 
 route_log(){
 
-    local gateway
+    local gateway # Yerel değişkenler tanımlanmıştır.
     local network_interface
 
-    gateway=$(ip route show default | awk '{print $3}')
+    gateway=$(ip route show default | awk '{print $3}') # Bash komutları ile istenen değerler çekilmiştir.
     network_interface=$(ip route show default | awk '{print $5}')
 
-    if [ -n "$gateway" ] && [ -n "$network_interface" ]
+    if [ -n "$gateway" ] && [ -n "$network_interface" ] # NULL olup olmama kontrolü yapılmıştır.
     then
         if [ "$1" = "cli" ]; then
             echo "Bir ağ paketi belirli bir ip adresine giderken $network_interface arayüzünden ve $gateway ağ geçidinden çıkmaktadır" | tee -a "$LOG_FILE"
             sleep 1
         elif [ "$1" = "gui" ]; then
-            gui_feature_list+=("$gateway")
-            zenity --info --title="Ağ Tanılama Aracı" --window-icon="network-wired" --ok-label="Tamam" --width=380  --height=160 --text="Bir ağ paketi belirli bir ip adresine giderken <b>$network_interface</b> arayüzünden ve <b>$gateway</b> ağ geçidinden çıkmaktadır" 2> /dev/null
+            gui_feature_list+=("$gateway") # Append işlemi yapılmıştır.
         elif [ "$1" = "tui" ]; then
-            tui_feature_list+=("$gateway")
+            tui_feature_list+=("$gateway") # Append işlemi yapılmıştır.
         fi
 
         return 0
@@ -99,7 +99,7 @@ dns_log(){
 
     local dns
 
-    dns=$(cat /etc/resolv.conf | grep -E 'nameserver' | awk '{print $2}')
+    dns=$(cat /etc/resolv.conf | grep -E 'nameserver' | awk '{print $2}') # DNS bilgisi dosyadan okunup bash komutları ile çekilmiştir.
     
     if [ -n "$dns" ]; then
         if [ "$1" = "cli" ]; then
@@ -107,9 +107,9 @@ dns_log(){
             echo "$dns"
             sleep 1
         elif [ "$1" = "gui" ]; then
-            gui_feature_list+=("$dns")
+            gui_feature_list+=("$dns")  # Append işlemi yapılmıştır.
         elif [ "$1" = "tui" ]; then
-            tui_feature_list+=("$dns")
+            tui_feature_list+=("$dns")  # Append işlemi yapılmıştır.
         fi
 
         return 0
@@ -135,9 +135,10 @@ ping_control(){
     local time
     local loss
 
-    for server_name in "${server_list[@]}"
+    for server_name in "${server_list[@]}" # for döngüsü oluşturulmuş olup dizideki her bir eleman okunmuştur. 
     do
-        ping_result=$(ping -c 4 "$server_name" | grep -E 'packet loss')
+        # Ping atama ve paket kaybı kontrolü her bir server için yapılmıştır.
+        ping_result=$(ping -c 4 "$server_name" | grep -E 'packet loss') 
         packet_loss=$(echo "$ping_result" | grep -oE '[0-9]+% packet loss')
         loss=$(echo "$packet_loss" | grep -oE '[0-9]+')
         time=$(echo "$ping_result" | grep -oE 'time [0-9]+ms')
@@ -146,9 +147,9 @@ ping_control(){
             echo "$server_name için $packet_loss ve $time" | tee -a "$LOG_FILE"
             sleep 1
         elif [ "$1" = "gui" ]; then
-            gui_feature_list+=("$packet_loss")
+            gui_feature_list+=("$packet_loss") # Append işlemi yapılmıştır.
         elif [ "$1" = "tui" ]; then
-            tui_feature_list+=("$packet_loss")
+            tui_feature_list+=("$packet_loss") # Append işlemi yapılmıştır.
         fi
 
         if [ "$loss" -eq 100 ]; then
@@ -166,12 +167,12 @@ dns_ip_control(){
 
     local ip
 
-    for server_name in "${server_list[@]}"
+    for server_name in "${server_list[@]}" # Her bir server'ın ip adresi bulunmuştur.
     do
         ip=$(host "$server_name" | grep -E 'has address' | awk '{print $4}')
 
         if [ "$1" = "cli" ]; then
-            echo "$server_name için IPv4 adresi: $ip" | tee -a "$LOG_FILE"
+            echo "$server_name için IPv4 adresi: $ip" | tee -a "$LOG_FILE" # Çıktıyı hem terminale gösterme hem de dosyaya append işlemi yapılmıştır.
             sleep 1
         fi
 
@@ -182,15 +183,14 @@ port_scanning(){
 
     local port
     
-    port=$(ss -tuln | grep -E 'LISTEN')
+    port=$(ss -tuln | grep -E 'LISTEN') # Dinleme durumundaki tüm portlar taranmıştır.
     if [ "$1" = "cli" ]; then
         echo "$port" | tee -a "$LOG_FILE"
         sleep 1
     elif [ "$1" = "gui" ]; then
-        gui_feature_list+=("$port")
-        zenity --info --text="$port" 2> /dev/null
+        gui_feature_list+=("$port") # Append işlemi yapılmıştır.
      elif [ "$1" = "tui" ]; then
-        tui_feature_list+=("$port") 
+        tui_feature_list+=("$port") # Append işlemi yapılmıştır.
     fi
 
     if [ -n "$port" ]; then
@@ -201,6 +201,7 @@ port_scanning(){
     fi
 }
 
+# rapor argümanı kullanılırsa adresi dinamik olarak belirlenen RAPOR_FILE adresine sonuçlar yazılacaktır.
 if ip_v4_log "$1"; then
     if [ "$2" = "rapor" ]; then 
         echo "IPv4 adresi tespit edilmiştir (BAŞARILI)" > "$RAPOR_FILE"
@@ -253,6 +254,7 @@ else
     fi
 fi
 
+# GUI ve TUI için bash dosyasının başında oluşturulan dizideki her bir eleman kullanılır ve görselleştirme yapılır (eğer argüman verildiyse)
 if [ "$1" = "gui" ]; then
     zenity --info --title="Ağ Tanılama Aracı" --window-icon="network-wired" --ok-label="Tamam" --width=960  --height=460 --text="<b>Ağ Tanılama Aracına Hoşgeldiniz</b>\n\n Arayüz: <b>eth0</b> \n\n IPv4 Adresi: <b>${gui_feature_list[0]}</b>\n\n Bir ağ paketi belirli bir ip adresine giderken <b>eth0</b> arayüzünden ve <b>${gui_feature_list[1]}</b> ağ geçidinden çıkmaktadır\n\n Sistemde aktif DNS sunucuları bulunmaktadır: <b>${gui_feature_list[2]}</b>\n\n Google'a Ping Atma ve Paket Kaybı: <b>${gui_feature_list[3]}</b> \n\n GeekForGeeks'e Ping Atma ve Paket Kaybı: <b>${gui_feature_list[4]}</b>\n\n Mediaum'a Ping Atma ve Paket Kaybı: <b>${gui_feature_list[5]}</b>\n\n Dinleme Durumundaki Portlar:\n\n<b>${gui_feature_list[6]}</b>" 2> /dev/null
 elif [ "$1" = "tui" ]; then
