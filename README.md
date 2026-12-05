@@ -66,6 +66,11 @@ systemctl is-active cron # Arka plan servisinin çalıştığını doğrulama
 # Her gün 24.00 (gün yeni başlarken) ağ tanılama aracı bir kez çalışır
 ```
 
+<h4 align="left">7) Pardus Testleri</h4>
 
+<div align="center">
+    <img src="images/pardus.png" width=600 height=600>
+    <p><em>Figure 7. Pardus Üzerinde CLI, Rapor Oluşturma ve Log Kaydı Almaya Ait Örnek Görsel</em></p>
+</div>
 
 
