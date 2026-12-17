@@ -76,5 +76,5 @@ systemctl is-active cron # Arka plan servisinin çalıştığını doğrulama
 <h4 align="left">8) Video Linki</h4>
 
 <div align="center">
-   <a href="https://youtu.be/1TIHfZHsF7w" target="_blank" rel="noopener noreferrer">linux proje ödevi Videoyu İzle</a>
+   <a href="https://youtu.be/1TIHfZHsF7w" target="_blank" rel="noopener noreferrer">Ağ Tanılama Aracı'nın Video Anlatımı için Link'e Tıklayınız</a>
 </div>
