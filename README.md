@@ -20,7 +20,7 @@ cd && git clone https://github.com/HalilHuseyinCaliskan/linux_proje_odevi.git # 
 ```
 
 ```bash
-cd $HOME/linux_proje_odevi/scripts && chmod +x network_information.sh && ./network_information.sh
+cd $HOME/linux_proje_odevi/scripts && chmod +x network_information.sh
 # Script'e yürütme yetkisi verilir ve çalıştırılır
 ```
 
