@@ -73,4 +73,8 @@ systemctl is-active cron # Arka plan servisinin çalıştığını doğrulama
     <p><em>Figure 7. Pardus Üzerinde CLI, Rapor Oluşturma ve Log Kaydı Almaya Ait Örnek Görsel</em></p>
 </div>
 
+<h4 align="left">8) Video Linki</h4>
 
+<div align="center">
+   <a href="https://youtu.be/1TIHfZHsF7w" target="_blank" rel="noopener noreferrer">linux proje ödevi Videoyu İzle</a>
+</div>
